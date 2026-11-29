@@ -11,7 +11,7 @@ export default function TaskScreen() {
   const task = tasks.find((t) => t.id === Number(id));
   if (!task) {
     return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentInsetAdjustmentBehavior="automatic">
         <Text>Task not found</Text>
         <Stack.Screen options={{ title: 'Not Found' }} />
     </ScrollView>
@@ -19,7 +19,7 @@ export default function TaskScreen() {
   }
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentInsetAdjustmentBehavior="automatic">
       <Stack.Screen options={{ title: task.title }} />
       <Text>{task.title}</Text>
       <Text>{task.date}</Text>
@@ -29,7 +29,7 @@ export default function TaskScreen() {
         router.back();
         removeTask(task.id);
       }}>
-        <Text>Delete Task</Text>
+        <Text style={styles.buttonText}>Delete Task</Text>
       </Pressable>
     </ScrollView>
   );
@@ -50,4 +50,10 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
         padding: 16,
     },
+    buttonText: {
+        color: '#fff',
+        fontSize: 16,
+        alignSelf: 'center',
+        marginTop: 5,
+    }
 })
