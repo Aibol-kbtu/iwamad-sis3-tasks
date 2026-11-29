@@ -4,13 +4,14 @@ import { useRouter } from 'expo-router';
 import type { Task } from '../src/data/tasks';
 
 export default function App() {
-  const { tasks } = useTasks();
+  const { tasks, removeTask } = useTasks();
   const router = useRouter();
 
   const keyExtractor = (item: Task) => item.id.toString();
 
   const renderItem = ({ item }: { item: Task }) => (
     <Pressable
+      onLongPress={() => removeTask(item.id)}
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
       onPress={() => router.push(`/tasks/${item.id}`)}
     >
@@ -28,13 +29,14 @@ export default function App() {
         data={tasks}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
+        
         ListHeaderComponent={() => (
-          <Pressable
-            style={({ pressed }) => [ styles.button, pressed && styles.buttonPressed,]}
-            onPress={() => router.push('/new')}
-          >
+          <View>
+          <Pressable style={({ pressed }) => [ styles.button, pressed && styles.buttonPressed,]} onPress={() => router.push('/new')}>
             <Text style={styles.buttonText}>New Task</Text>
           </Pressable>
+          <Text style={styles.buttonText}>Long-press a task to delete it</Text>
+          </View>
         )}
         ListEmptyComponent={() => (
           <View>
@@ -84,6 +86,8 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 18,
-    color: '#fff',
+    color: '#373df7',
+    fontWeight: 'bold',
+    marginHorizontal: 10,
   },
 });
