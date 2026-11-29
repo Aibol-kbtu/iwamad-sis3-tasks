@@ -1,11 +1,47 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, FlatList, Pressable } from 'react-native';
+import { useTasks } from '../src/context/TasksContext';
+import { useRouter } from 'expo-router';
+import type { Task } from '../src/data/tasks';
 
 export default function App() {
+  const { tasks } = useTasks();
+  const router = useRouter();
+
+  const keyExtractor = (item: Task) => item.id.toString();
+
+  const renderItem = ({ item }: { item: Task }) => (
+    <Pressable
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+      onPress={() => router.push(`/tasks/${item.id}`)}
+    >
+      <View>
+        <Text style={styles.title}>{item.title}</Text>
+        <Text>{item.date}</Text>
+      </View>
+    </Pressable>
+  );
+
   return (
     <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
+      <FlatList
+        contentInsetAdjustmentBehavior="automatic"
+        data={tasks}
+        renderItem={renderItem}
+        keyExtractor={keyExtractor}
+        ListHeaderComponent={() => (
+          <Pressable
+            style={({ pressed }) => [ styles.button, pressed && styles.buttonPressed,]}
+            onPress={() => router.push('/new')}
+          >
+            <Text style={styles.buttonText}>New Task</Text>
+          </Pressable>
+        )}
+        ListEmptyComponent={() => (
+          <View>
+            <Text style={styles.emptyText}>No tasks yet.</Text>
+          </View>
+        )}
+      />
     </View>
   );
 }
@@ -14,7 +50,40 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    alignItems: 'center',
+  },
+  emptyText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginTop: 20,
+  },
+  row: {
+    backgroundColor: '#946cfa',
+    padding: 20,
+    marginVertical: 8,
+    marginHorizontal: 16,
+    minHeight: 44,
+  },
+  rowPressed: {
+    backgroundColor: '#824bf9',
+  },
+  title: {
+    fontSize: 32,
+  },
+  button: {
+    backgroundColor: '#946cfa',
+    minHeight: 44,
     justifyContent: 'center',
+    alignItems: 'center',
+    padding: 10,
+    marginVertical: 8,
+    marginHorizontal: 16,
+  },
+  buttonPressed: {
+    backgroundColor: '#824bf9',
+  },
+  buttonText: {
+    fontSize: 18,
+    color: '#fff',
   },
 });
